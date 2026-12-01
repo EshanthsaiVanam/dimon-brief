@@ -4,6 +4,7 @@ backoff, overlap safety, crash visibility, and timing telemetry."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from app.domain.enums import BriefingStatus, RunStatus
 from app.scheduler.production import already_completed_today, run_scheduled
@@ -28,6 +29,14 @@ class Script:
         if isinstance(result, Exception):
             raise result
         return result
+
+
+def _today(settings) -> str:
+    """Today as the scheduler computes it: in APP_TIMEZONE, not the host's
+    clock. CI runners are on UTC; after 6 p.m. Central the two dates differ."""
+    from zoneinfo import ZoneInfo
+
+    return datetime.now(ZoneInfo(settings.app_timezone)).strftime("%Y-%m-%d")
 
 
 def _run(settings, script, **kwargs):
@@ -105,7 +114,7 @@ class TestCatchUpAndOverlap:
         from app.database import models as db
         from app.database.engine import session_scope
 
-        today = report_date = __import__("datetime").datetime.now().strftime("%Y-%m-%d")
+        today = report_date = _today(app_settings)
         reports_dir = app_settings.resolve(app_settings.reports_dir)
         reports_dir.mkdir(parents=True, exist_ok=True)
         (reports_dir / f"dimon-run-{report_date}.md").write_text("# report", encoding="utf-8")
@@ -120,7 +129,7 @@ class TestCatchUpAndOverlap:
 
     def test_failed_morning_is_not_completed(self, app_settings):
         # Report exists but no briefing row: the catch-up trigger must rerun.
-        today = __import__("datetime").datetime.now().strftime("%Y-%m-%d")
+        today = _today(app_settings)
         reports_dir = app_settings.resolve(app_settings.reports_dir)
         reports_dir.mkdir(parents=True, exist_ok=True)
         (reports_dir / f"dimon-run-{today}.md").write_text("# report", encoding="utf-8")
@@ -149,9 +158,8 @@ class TestCatchUpAndOverlap:
 
 class TestTimingTelemetry:
     def test_timing_section_appended_to_run_report(self, app_settings):
-        from datetime import datetime
 
-        today = datetime.now().strftime("%Y-%m-%d")
+        today = _today(app_settings)
         reports_dir = app_settings.resolve(app_settings.reports_dir)
         reports_dir.mkdir(parents=True, exist_ok=True)
         report_path = reports_dir / f"dimon-run-{today}.md"

@@ -5,8 +5,7 @@ from app.config import DEFAULT_RANKING_WEIGHTS, Settings
 
 
 class TestSettings:
-    def test_defaults(self, monkeypatch: pytest.MonkeyPatch):
-        monkeypatch.setenv("LLM_PROVIDER", "mock")
+    def test_defaults(self, pristine_env: None):
         s = Settings(_env_file=None)
         assert s.app_port == 8770
         assert s.app_timezone == "America/Chicago"

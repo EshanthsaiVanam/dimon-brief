@@ -17,16 +17,16 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     timeout-minutes: 30
     env:
-      # The suite is hermetic: no credentials, no .env, no LLM, no network
-      # login. These make that explicit.
-      LLM_PROVIDER: mock
+      # The suite is hermetic by construction (tests/conftest.py: no real
+      # keyring, no outbound network, no SMTP, no inherited app settings).
+      # Delivery stays off here as a second line of defense.
       ENABLE_EMAIL: "false"
       ENABLE_WEB_PUBLISH: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
 

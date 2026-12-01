@@ -428,7 +428,7 @@ class TestEntryLinkFirst:
             f"the UT Libraries link must be tried first, got {order}"
         )
 
-    async def test_credentials_can_still_be_submitted_after_reentry(self):
+    async def test_credentials_can_still_be_submitted_after_reentry(self, stored_credentials):
         """The whole point: a submission on the bounced start URL must not
         exhaust the budget for the form that re-entry produces."""
         page, boxes = sso_form_page()
@@ -439,7 +439,7 @@ class TestEntryLinkFirst:
         assert boxes["input[type='password']"].filled is not None
         assert source._sso_submissions == 2
 
-    async def test_submissions_are_still_bounded(self):
+    async def test_submissions_are_still_bounded(self, stored_credentials):
         """Bounded, so repeated submissions (and lockout) stay impossible."""
         page, _boxes = sso_form_page()
         source = make_source(page)

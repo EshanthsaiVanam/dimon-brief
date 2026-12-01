@@ -18,7 +18,7 @@ class TestProviderFactory:
         s = Settings(_env_file=None, llm_provider="mock")
         assert isinstance(get_provider(s), MockProvider)
 
-    def test_default_provider_is_offline_and_needs_no_credentials(self):
+    def test_default_provider_is_offline_and_needs_no_credentials(self, pristine_env: None):
         """A fresh clone with no .env must produce a brief: the default
         provider is the no-LLM extractive one, and RSS the default collector."""
         from app.llm.offline import OfflineProvider

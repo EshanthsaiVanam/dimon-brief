@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import os
 import smtplib
+import socket
 import sys
+import types
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -42,6 +44,91 @@ def _no_external_smtp(monkeypatch: pytest.MonkeyPatch) -> None:
             super().__init__(host, port, *args, **kwargs)  # type: ignore[arg-type]
 
     monkeypatch.setattr(smtplib, "SMTP", LoopbackOnlySMTP)
+
+
+@pytest.fixture
+def pristine_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Remove every app setting from the process environment.
+
+    ``Settings(_env_file=None)`` skips .env but still reads os.environ, so a
+    test asserting DEFAULTS must not inherit CI's or a developer's shell
+    (CI sets LLM_PROVIDER=mock; a developer may export APP_TIMEZONE).
+    """
+    for name in Settings.model_fields:
+        monkeypatch.delenv(name.upper(), raising=False)
+
+
+class _InMemoryKeyring(types.ModuleType):
+    """Stand-in for the ``keyring`` package: a dict, empty per test."""
+
+    def __init__(self) -> None:
+        super().__init__("keyring")
+        self.store: dict[tuple[str, str], str] = {}
+
+    def get_password(self, service: str, username: str) -> str | None:
+        return self.store.get((service, username))
+
+    def set_password(self, service: str, username: str, password: str) -> None:
+        self.store[(service, username)] = password
+
+    def delete_password(self, service: str, username: str) -> None:
+        self.store.pop((service, username), None)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_keyring(monkeypatch: pytest.MonkeyPatch) -> _InMemoryKeyring:
+    """No test may read or write the developer's real OS keyring.
+
+    A test that needed stored credentials but forgot to fake them used to
+    pass on a machine whose keyring held real ones (reading them into a fake
+    form) and fail on CI, which has no keyring backend. Every test now starts
+    with an empty in-memory keyring; tests that need credentials say so.
+    """
+    fake = _InMemoryKeyring()
+    monkeypatch.setitem(sys.modules, "keyring", fake)
+    return fake
+
+
+@pytest.fixture(autouse=True)
+def _no_real_claude_cli(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """No test may run the developer's real Claude Code CLI (it would spend
+    subscription usage and depend on a login CI never has). Settings built
+    from the environment get a binary that does not exist; tests that need a
+    CLI use the ``fake_claude`` fixture and pass ``claude_binary`` explicitly.
+    """
+    monkeypatch.setenv("CLAUDE_BINARY", str(tmp_path / "no-real-claude-in-tests"))
+
+
+def _is_loopback(address: object) -> bool:
+    host = address[0] if isinstance(address, tuple) and address else address
+    if not isinstance(host, str):
+        return True  # AF_UNIX paths and the like are local by definition
+    return host in _LOOPBACK_HOSTS or host.startswith("127.")
+
+
+@pytest.fixture(autouse=True)
+def _no_external_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests are hermetic: any outbound connection beyond loopback fails.
+
+    Collectors are exercised through injected fetchers and synthetic feeds;
+    a test that silently reached a real publisher would pass or fail with the
+    network, not with the code.
+    """
+    real_connect = socket.socket.connect
+    real_connect_ex = socket.socket.connect_ex
+
+    def guarded_connect(self: socket.socket, address: object) -> None:
+        if not _is_loopback(address):
+            raise AssertionError(f"test attempted a real network connection to {address!r}")
+        return real_connect(self, address)  # type: ignore[arg-type]
+
+    def guarded_connect_ex(self: socket.socket, address: object) -> int:
+        if not _is_loopback(address):
+            raise AssertionError(f"test attempted a real network connection to {address!r}")
+        return real_connect_ex(self, address)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(socket.socket, "connect", guarded_connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", guarded_connect_ex)
 
 
 @pytest.fixture
