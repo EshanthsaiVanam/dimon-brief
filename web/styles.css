@@ -1,0 +1,140 @@
+/* Dimon Brief reader — visual language mirroring nytimes.com:
+   blackletter masthead, Franklin-style sans for UI, Georgia for prose,
+   hairline rules, black pill buttons. */
+
+:root {
+  --ink: #121212;
+  --body: #333333;
+  --muted: #727272;
+  --rule: #e2e2e2;
+  --link: #326891;
+  --sans: 'Libre Franklin', Arial, Helvetica, sans-serif;
+  --serif: Georgia, 'Times New Roman', serif;
+  --masthead: 'UnifrakturCook', Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--body);
+  font-family: var(--serif);
+}
+
+.hidden { display: none !important; }
+
+/* ---------- Masthead ---------- */
+
+.masthead { max-width: 1040px; margin: 0 auto; padding: 14px 20px 0; text-align: center; }
+.masthead-rule { border-top: 1px solid var(--ink); }
+.masthead-rule.double { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); height: 3px; }
+.masthead-title {
+  font-family: var(--masthead);
+  font-weight: 700;
+  font-size: clamp(42px, 8vw, 64px);
+  color: var(--ink);
+  margin: 10px 0 6px;
+  letter-spacing: 1px;
+}
+.masthead-sub {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  font-family: var(--sans); font-size: 12px; color: var(--ink);
+  padding: 2px 0 8px;
+}
+.masthead-date { font-weight: 700; letter-spacing: 0.5px; }
+.masthead-slug { color: var(--muted); letter-spacing: 0.5px; }
+.link-btn {
+  background: none; border: none; padding: 0; cursor: pointer;
+  font-family: var(--sans); font-size: 12px; color: var(--link);
+  text-decoration: underline;
+}
+
+/* ---------- Buttons & fields ---------- */
+
+.btn-primary {
+  display: block; width: 100%;
+  background: var(--ink); color: #fff;
+  font-family: var(--sans); font-weight: 700; font-size: 13px;
+  letter-spacing: 0.5px;
+  border: 1px solid var(--ink); border-radius: 3px;
+  padding: 12px 18px; cursor: pointer;
+}
+.btn-primary:hover { background: #333; }
+.btn-primary:disabled { background: #999; border-color: #999; cursor: default; }
+
+input[type="password"], input[type="email"] {
+  width: 100%; padding: 11px 12px; margin: 4px 0 14px;
+  font-family: var(--sans); font-size: 15px;
+  border: 1px solid #999; border-radius: 3px; color: var(--ink);
+}
+input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+
+/* ---------- Login ---------- */
+
+.login-view { display: flex; justify-content: center; padding: 60px 20px 120px; }
+.login-card { width: 100%; max-width: 400px; }
+.login-card h2 {
+  font-family: var(--sans); font-weight: 800; font-size: 26px;
+  color: var(--ink); margin: 0 0 8px; text-align: center;
+}
+.login-hint {
+  font-family: var(--sans); font-size: 14px; color: var(--muted);
+  text-align: center; margin: 0 0 26px;
+}
+.field-label {
+  font-family: var(--sans); font-size: 12px; font-weight: 700;
+  color: var(--ink); letter-spacing: 0.5px;
+}
+.login-error {
+  font-family: var(--sans); font-size: 13px; color: #a81817;
+  min-height: 18px; text-align: center; margin-top: 14px;
+}
+
+/* ---------- Reader ---------- */
+
+.reader-view { max-width: 720px; margin: 0 auto; padding: 18px 20px 40px; }
+.reader-bar {
+  display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 6px;
+}
+.kicker {
+  font-family: var(--sans); font-size: 12px; font-weight: 800;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink);
+}
+.reader-date { font-family: var(--sans); font-size: 12px; color: var(--muted); }
+.archive-label {
+  margin-left: auto; font-family: var(--sans); font-size: 12px; color: var(--muted);
+}
+.archive-label select {
+  margin-left: 6px; font-family: var(--sans); font-size: 12px;
+  border: 1px solid #ccc; border-radius: 3px; padding: 4px 6px; color: var(--ink);
+  background: #fff;
+}
+
+#brief-frame { width: 100%; border: none; min-height: 400px; display: block; }
+.reader-status { font-family: var(--sans); font-size: 13px; color: var(--muted); text-align: center; }
+
+/* ---------- Subscribe module ---------- */
+
+.subscribe-box {
+  margin-top: 34px; padding: 26px 28px;
+  background: #f7f7f7; border-top: 2px solid var(--ink);
+}
+.subscribe-copy h3 {
+  font-family: var(--sans); font-weight: 800; font-size: 18px;
+  color: var(--ink); margin: 0 0 4px;
+}
+.subscribe-copy p { font-family: var(--sans); font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+#subscribe-form { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+#subscribe-form input { flex: 1 1 220px; margin: 0; }
+#subscribe-form .btn-primary { width: auto; flex: 0 0 auto; }
+.subscribe-status { font-family: var(--sans); font-size: 13px; color: var(--ink); min-height: 18px; }
+
+/* ---------- Footer ---------- */
+
+.site-footer { max-width: 1040px; margin: 30px auto 0; padding: 0 20px 40px; }
+.site-footer p {
+  font-family: var(--sans); font-size: 11px; color: var(--muted);
+  line-height: 1.7; text-align: center;
+}

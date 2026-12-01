@@ -1,0 +1,13 @@
+{
+  "name": "dimon-brief-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Password-protected reader site for the Dimon Brief. Receives published briefs from the local pipeline; stores nothing else.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.6.1"
+  }
+}

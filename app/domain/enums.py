@@ -1,0 +1,96 @@
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class AuthStatus(StrEnum):
+    AUTHENTICATED = "AUTHENTICATED"
+    AUTH_REQUIRED = "AUTH_REQUIRED"
+    MFA_REQUIRED = "MFA_REQUIRED"
+    UNKNOWN = "UNKNOWN"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+
+
+class ErrorCategory(StrEnum):
+    AUTH_REQUIRED = "AUTH_REQUIRED"
+    MFA_REQUIRED = "MFA_REQUIRED"
+    ACCESS_DENIED = "ACCESS_DENIED"
+    RATE_LIMITED = "RATE_LIMITED"
+    SOURCE_LAYOUT_CHANGED = "SOURCE_LAYOUT_CHANGED"
+    EXTRACTION_FAILED = "EXTRACTION_FAILED"
+    NETWORK_FAILED = "NETWORK_FAILED"
+    LLM_PROVIDER_FAILED = "LLM_PROVIDER_FAILED"
+    INVALID_LLM_OUTPUT = "INVALID_LLM_OUTPUT"
+    CITATION_VALIDATION_FAILED = "CITATION_VALIDATION_FAILED"
+    DATABASE_FAILED = "DATABASE_FAILED"
+    CONFIGURATION_FAILED = "CONFIGURATION_FAILED"
+
+
+class ArticleType(StrEnum):
+    REPORTING = "reporting"
+    ANALYSIS = "analysis"
+    EDITORIAL = "editorial"
+    OPINION = "opinion"
+    LIVE_BLOG = "live_blog"
+    VIDEO = "video"
+    SLIDESHOW = "slideshow"
+    OTHER = "other"
+
+
+class ExtractionStatus(StrEnum):
+    PENDING = "pending"
+    EXTRACTED = "extracted"
+    REJECTED = "rejected"
+    FAILED = "failed"
+    SKIPPED = "skipped"
+
+
+class RunStatus(StrEnum):
+    RUNNING = "running"
+    COMPLETED = "completed"
+    COMPLETED_WITH_WARNINGS = "completed_with_warnings"
+    FAILED = "failed"
+
+
+class BriefingStatus(StrEnum):
+    PUBLISHED = "PUBLISHED"
+    # Published from validated cached summaries after the LLM became
+    # unavailable mid-run — always explicitly disclosed in the brief.
+    PUBLISHED_DEGRADED = "PUBLISHED_DEGRADED"
+    DRAFT_REVIEW_REQUIRED = "DRAFT_REVIEW_REQUIRED"
+    FAILED = "FAILED"
+
+
+class PipelineCheckpoint(StrEnum):
+    """Ordered stage checkpoints persisted on CollectionRun for resume/observability."""
+
+    NONE = ""
+    FACTIVA_LISTINGS_COMPLETE = "FACTIVA_LISTINGS_COMPLETE"
+    FACTIVA_SELECTION_COMPLETE = "FACTIVA_SELECTION_COMPLETE"
+    FACTIVA_EXTRACTION_COMPLETE = "FACTIVA_EXTRACTION_COMPLETE"
+    COLLECTION_COMPLETE = "COLLECTION_COMPLETE"
+    EXTRACTION_COMPLETE = "EXTRACTION_COMPLETE"
+    DEDUPLICATION_COMPLETE = "DEDUPLICATION_COMPLETE"
+    ARTICLE_SUMMARIES_COMPLETE = "ARTICLE_SUMMARIES_COMPLETE"
+    CLUSTERING_COMPLETE = "CLUSTERING_COMPLETE"
+    CLUSTER_SYNTHESIS_COMPLETE = "CLUSTER_SYNTHESIS_COMPLETE"
+    RANKING_COMPLETE = "RANKING_COMPLETE"
+    COMPOSITION_COMPLETE = "COMPOSITION_COMPLETE"
+    EDITORIAL_REVIEW_COMPLETE = "EDITORIAL_REVIEW_COMPLETE"
+    VALIDATION_COMPLETE = "VALIDATION_COMPLETE"
+    PERSISTENCE_COMPLETE = "PERSISTENCE_COMPLETE"
+
+
+class ClusterRelation(StrEnum):
+    EXACT_DUPLICATE = "exact_duplicate"
+    SYNDICATED = "syndicated"
+    SAME_EVENT = "same_event"
+    FOLLOW_UP = "follow_up"
+    RELATED_SEPARATE = "related_separate"
+
+
+class VerificationLabel(StrEnum):
+    VERIFIED = "VERIFIED"
+    PARTIALLY_VERIFIED = "PARTIALLY_VERIFIED"
+    UNVERIFIED_PENDING_USER_AUTH = "UNVERIFIED_PENDING_USER_AUTH"
+    SYNTHETIC = "SYNTHETIC"

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Brief quality</h1>
+<p class="muted">
+  One scorecard per day. Ranges: {{ limits.min_words }}–{{ limits.max_words }} words,
+  {{ limits.min_stories }}–{{ limits.max_stories }} stories,
+  every paper cited at least {{ limits.min_citations_per_source }}×,
+  at most {{ limits.max_review_rounds }} review round(s).
+</p>
+<div class="card">
+<table>
+  <tr><th>Date</th><th>Status</th><th>Words</th><th>Stories</th><th>Citations per paper</th>
+      <th>Rounds</th><th>Ungrounded</th><th>Run time</th><th>Out of range</th></tr>
+  {% for c in history %}
+  <tr>
+    <td>{{ c.briefing_date }}</td>
+    <td>{% if c.published %}<span class="ok">{{ c.status }}</span>{% else %}<span class="warn">{{ c.status }}</span>{% endif %}</td>
+    <td>{{ c.words }}</td>
+    <td>{{ c.stories_covered }}</td>
+    <td class="muted">{% for k, v in c.citations_per_source | dictsort %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+    <td>{{ c.review_rounds }}</td>
+    <td>{{ c.grounding_flags }}</td>
+    <td>{% if c.duration_seconds %}{{ (c.duration_seconds / 60) | round | int }} min{% endif %}</td>
+    <td>{% if c.breaches %}<span class="err">{{ c.breaches | join("; ") }}</span>{% else %}<span class="ok">—</span>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="9" class="muted">No scorecards yet — one is written by every run.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

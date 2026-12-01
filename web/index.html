@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src 'self' blob:; img-src 'self' data:; script-src 'self'; connect-src 'self'">
+<title>Dimon Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-rule"></div>
+  <h1 class="masthead-title">Dimon Brief</h1>
+  <div class="masthead-sub">
+    <span id="today-date" class="masthead-date"></span>
+    <span class="masthead-slug">Your five-paper morning brief</span>
+    <button id="logout-btn" class="link-btn hidden" type="button">Log out</button>
+  </div>
+  <div class="masthead-rule double"></div>
+</header>
+
+<!-- Login gate -->
+<main id="login-view" class="login-view hidden">
+  <div class="login-card">
+    <h2>Log in to continue reading</h2>
+    <p class="login-hint">This is a private edition. Enter the site password.</p>
+    <form id="login-form">
+      <label class="field-label" for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="btn-primary" id="login-submit">Log In</button>
+    </form>
+    <p id="login-error" class="login-error" role="alert"></p>
+  </div>
+</main>
+
+<!-- Reader -->
+<main id="reader-view" class="reader-view hidden">
+  <div class="reader-bar">
+    <span class="kicker">Today’s Brief</span>
+    <span class="reader-date" id="brief-date"></span>
+    <label class="archive-label" for="archive-select">Past editions
+      <select id="archive-select"></select>
+    </label>
+  </div>
+  <!-- allow-same-origin lets the parent auto-size the frame; scripts stay
+       disabled (no allow-scripts), so edition content can never run code. -->
+  <iframe id="brief-frame" title="Dimon Brief edition"
+          sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+  <p id="reader-status" class="reader-status"></p>
+
+  <section class="subscribe-box">
+    <div class="subscribe-copy">
+      <h3>The Morning Brief, in your inbox</h3>
+      <p>Get each day’s edition by email as soon as it is published.</p>
+    </div>
+    <form id="subscribe-form">
+      <input id="subscribe-email" type="email" placeholder="you@example.com"
+             autocomplete="email" required>
+      <button type="submit" class="btn-primary">Sign Up</button>
+    </form>
+    <p id="subscribe-status" class="subscribe-status" role="status"></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="masthead-rule"></div>
+  <p>Dimon Brief — a personal, private news digest. Editions are generated
+  locally from the publisher’s authorized subscriptions and mirrored here for
+  reading only. Not for redistribution.</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

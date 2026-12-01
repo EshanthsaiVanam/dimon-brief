@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Settings <span class="muted" style="font-size:.6em">(read-only)</span></h1>
+<div class="card">
+<table>
+  {% for key, value in display.items() %}
+  <tr><th style="width: 40%">{{ key }}</th><td>{{ value }}</td></tr>
+  {% endfor %}
+</table>
+<p class="muted">Secrets are never displayed. Edit <code>.env</code> and restart to change configuration.</p>
+</div>
+{% if claude %}
+<div class="card">
+  <h3 style="margin-top:0">Claude Code CLI</h3>
+  <table>
+    {% for key, value in claude.items() %}
+    <tr><th style="width: 40%">{{ key }}</th><td>{{ value }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="muted">Runs on your Claude subscription via the locally authenticated Claude Code CLI.
+  No API key, tokens, or credential paths are stored or shown. Reauthenticate by running
+  <code>claude</code> in a terminal.</p>
+</div>
+{% endif %}
+<div class="card">
+  <h3 style="margin-top:0">Ranking weights</h3>
+  <table>
+    {% for key, value in weights.items() %}
+    <tr><th style="width: 40%">{{ key }}</th><td>{{ value }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

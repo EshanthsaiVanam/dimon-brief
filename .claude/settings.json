@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./data/browser-profile/**)",
+      "Read(./data/auth/**)",
+      "Read(./data/temp/**)",
+      "Read(./data/temp/claude-runtime/**)",
+      "Read(./data/claude-runtime/**)",
+      "Read(./data/*.db)",
+      "Read(./data/*.sqlite*)",
+      "Read(./logs/**)",
+      "Read(**/*.log)",
+      "Read(**/cookies*)",
+      "Read(**/Cookies*)",
+      "Read(**/Local Storage/**)",
+      "Read(**/Session Storage/**)",
+      "Read(**/credentials*)",
+      "Grep(./data/browser-profile/**)",
+      "Grep(./data/temp/**)",
+      "Grep(./logs/**)"
+    ],
+    "allow": [
+      "Read(./.env.example)"
+    ]
+  }
+}

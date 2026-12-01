@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Sources</h1>
+<p class="muted">Ingestion mode: <code>{{ ingestion_mode }}</code></p>
+
+{% if factiva %}
+<div class="card">
+  <h3 style="margin-top:0">Factiva
+    {% if factiva.get("connected") %}<span class="ok">connected</span>
+    {% else %}<span class="err">not reached</span>{% endif %}
+  </h3>
+  <p class="muted">Shared session supplying Wall Street Journal, New York Times,
+    Washington Post, and Financial Times. A Factiva failure affects all four of
+    these publications; New York Post is collected separately and is unaffected.</p>
+  {% if factiva.get("safe_error") %}
+  <p class="warn">{{ factiva.get("safe_error") }}</p>
+  {% endif %}
+  <table>
+    <tr><th>Publication</th><th>Edition</th><th>Sections found</th>
+        <th>Listings</th><th>Selected</th><th>Extracted</th><th>Note</th></tr>
+    {% for e in factiva.get("editions", []) %}
+    <tr>
+      <td>{{ e.get("display_name") or e.get("publication_key") }}</td>
+      <td class="muted">{{ e.get("edition_date") or "—" }}</td>
+      <td class="muted">{{ ", ".join(e.get("sections_found", [])) or "none" }}
+        {% if e.get("sections_missing") %}
+        <br><span class="warn">missing: {{ ", ".join(e.get("sections_missing", [])) }}</span>
+        {% endif %}</td>
+      <td>{{ e.get("listings_after_dedupe", 0) }}</td>
+      <td>{{ e.get("articles_selected", 0) }}</td>
+      <td>{{ e.get("articles_extracted", 0) }}</td>
+      <td class="muted">{{ e.get("safe_error") or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+<table>
+  <tr><th>Publication</th><th>Ingestion</th><th>Enabled</th><th>Verification</th>
+      <th>Auth status</th><th>Last success</th><th>Articles</th><th>Last safe error</th></tr>
+  {% for s in sources %}
+  <tr>
+    <td>{{ s.display_name or s.name }}</td>
+    <td class="muted">
+      {% if s.name in via_factiva %}via Factiva
+      {% elif s.name == "ny_post" %}direct
+      {% else %}direct (disabled){% endif %}
+    </td>
+    <td>{{ "yes" if s.enabled else "no" }}</td>
+    <td class="muted">{{ s.verification_label }}</td>
+    <td>{% if s.auth_status == "AUTHENTICATED" %}<span class="ok">{{ s.auth_status }}</span>
+        {% elif s.auth_status in ("AUTH_REQUIRED", "MFA_REQUIRED") %}<span class="err">{{ s.auth_status }}</span>
+        {% else %}<span class="muted">{{ s.auth_status }}</span>{% endif %}</td>
+    <td class="muted">{{ s.last_success_at.strftime("%Y-%m-%d %H:%M") if s.last_success_at else "never" }}</td>
+    <td>{{ article_counts[s.id] }}</td>
+    <td class="muted">{{ s.last_error_safe_message or "—" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">Reauthentication</h3>
+  <p>If Factiva shows <span class="err">AUTH_REQUIRED</span> (this affects WSJ, NYT,
+     Washington Post, and FT together), open a terminal and run:</p>
+  <p><code>python -m app.cli auth-init --source factiva</code></p>
+  <p class="muted">A visible browser opens at the UT Austin library portal and Factiva.
+  Complete UT sign-in and approve Duo yourself, confirm the Newsstand loads, then close
+  the window. Your UT EID, password, and Duo codes are never stored, read, or automated.</p>
+  <p>For New York Post: <code>python -m app.cli auth-init --source ny_post</code></p>
+  <p class="muted">Verify Factiva without collecting anything:
+  <code>python -m app.cli run-source factiva --dry-run</code></p>
+</div>
+{% endblock %}

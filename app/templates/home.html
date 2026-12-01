@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Today</h1>
+
+{% if run_state.running %}
+<div class="card"><p class="warn">A collection run is in progress… refresh in a minute.</p></div>
+{% elif run_state.last_message %}
+<div class="card"><p class="muted">{{ run_state.last_message }}</p></div>
+{% endif %}
+
+{% if brief %}
+<div class="card">
+  <h2 style="margin-top:0">{{ brief.title }}</h2>
+  <p class="muted">
+    {{ brief.word_count }} words · ~{{ brief.estimated_read_minutes }} min read ·
+    status:
+    {% if brief.status == "PUBLISHED" %}<span class="ok">{{ brief.status }}</span>
+    {% else %}<span class="warn">{{ brief.status }}</span>{% endif %}
+  </p>
+  <a class="btn" href="/brief/{{ brief.id }}">Read the brief</a>
+  <a class="btn secondary" href="/brief/{{ brief.id }}/download/md">Markdown</a>
+  <a class="btn secondary" href="/brief/{{ brief.id }}/download/html">HTML</a>
+</div>
+{% else %}
+<div class="card">
+  <p>No briefing yet. Run the pipeline below, or from a terminal:</p>
+  <p><code>python -m app.cli run-daily</code> (or <code>--synthetic</code> for an offline demo)</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3 style="margin-top:0">Pipeline</h3>
+  {% if last_run %}
+  <p>Last run: {{ last_run.started_at.strftime("%Y-%m-%d %H:%M") }} UTC —
+    {% if last_run.status == "completed" %}<span class="ok">{{ last_run.status }}</span>
+    {% elif last_run.status == "failed" %}<span class="err">{{ last_run.status }}</span>
+    {% else %}<span class="warn">{{ last_run.status }}</span>{% endif %}
+    · {{ last_run.article_count }} articles · {{ last_run.cluster_count }} clusters</p>
+  {% else %}
+  <p class="muted">No runs recorded yet.</p>
+  {% endif %}
+  <form method="post" action="/run-now" style="display:inline"><button class="btn" {% if run_state.running %}disabled{% endif %}>Run now</button></form>
+  <form method="post" action="/run-now-synthetic" style="display:inline"><button class="btn secondary" {% if run_state.running %}disabled{% endif %}>Run synthetic demo</button></form>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">Sources</h3>
+  <table>
+    <tr><th>Source</th><th>Auth</th><th>Last error</th></tr>
+    {% for s in sources %}
+    <tr>
+      <td>{{ s.display_name or s.name }}</td>
+      <td>{% if s.auth_status == "AUTHENTICATED" %}<span class="ok">{{ s.auth_status }}</span>
+          {% elif s.auth_status in ("AUTH_REQUIRED", "MFA_REQUIRED") %}<span class="err">{{ s.auth_status }}</span>
+          {% else %}<span class="muted">{{ s.auth_status }}</span>{% endif %}</td>
+      <td class="muted">{{ s.last_error_safe_message or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="muted">Reauthenticate any source with: <code>python -m app.cli auth-init</code></p>
+</div>
+
+{% if recent_briefs|length > 1 %}
+<div class="card">
+  <h3 style="margin-top:0">Recent briefs</h3>
+  <table>
+    {% for b in recent_briefs %}
+    <tr><td><a href="/brief/{{ b.id }}">{{ b.briefing_date }}</a></td>
+        <td>{{ b.word_count }} words</td><td>{{ b.status }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

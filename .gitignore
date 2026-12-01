@@ -1,0 +1,75 @@
+# ---------------------------------------------------------------------------
+# NEVER COMMIT: secrets, sessions, article text, generated briefs, reports.
+# The only brief that belongs in git is the sanitized examples/sample-brief.md.
+# ---------------------------------------------------------------------------
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# All runtime data: database, article corpora (temporary full text), cached
+# LLM output, generated briefs, run reports (which can quote source text),
+# alerts, locks, authenticated browser profile and saved sessions.
+data/
+# Explicit entries survive a future restructuring of data/.
+data/browser-profile/
+data/auth/
+data/temp/
+data/temp/claude-runtime/
+data/claude-runtime/
+data/briefs/
+data/reports/
+data/alerts/
+data/cache/
+data/locks/
+data/manual-import/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Generated briefs and run reports, wherever they are written.
+dimon-brief-*.md
+dimon-brief-*.html
+dimon-run-*.md
+quality-*.json
+quality-history.jsonl
+briefs/
+reports/
+
+# Logs
+logs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node (optional web/ reader site)
+node_modules/
+.vercel/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Agent worktrees and local agent settings
+.claude/worktrees/
+.claude/settings.local.json

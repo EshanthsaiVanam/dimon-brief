@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ brief.title }}{% endblock %}
+{% block content %}
+<p>
+  <a class="btn secondary" href="/">← Back</a>
+  <a class="btn" href="/brief/{{ brief.id }}/download/md">Download Markdown</a>
+  <a class="btn" href="/brief/{{ brief.id }}/download/html">Download HTML</a>
+</p>
+{% if brief.status != "PUBLISHED" %}
+<div class="card"><p class="warn">This brief is marked {{ brief.status }}.
+{% if brief.validation_notes %}<br><span class="muted">{{ brief.validation_notes }}</span>{% endif %}</p></div>
+{% endif %}
+<div class="card" style="font-family: Georgia, serif; font-size: 1.02rem;">
+{{ content | safe }}
+</div>
+<style>@media print { nav, .btn { display: none; } .card { border: none; } }</style>
+{% endblock %}

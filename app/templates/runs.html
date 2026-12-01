@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Run history</h1>
+{% for run in runs %}
+<div class="card">
+  <p style="margin:0">
+    <b>Run {{ run.id }}</b> · {{ run.run_date }} ·
+    {% if run.status == "completed" %}<span class="ok">{{ run.status }}</span>
+    {% elif run.status == "failed" %}<span class="err">{{ run.status }}</span>
+    {% else %}<span class="warn">{{ run.status }}</span>{% endif %}
+    · {{ run.article_count }} articles · {{ run.cluster_count }} clusters
+    {% if run.completed_at and run.started_at %}
+      · {{ ((run.completed_at - run.started_at).total_seconds() / 60) | round(1) }} min
+    {% endif %}
+  </p>
+  {% if run.checkpoint %}<p class="muted">Stage reached: <code>{{ run.checkpoint }}</code></p>{% endif %}
+  {% set m = metrics_by_run.get(run.id, {}) %}
+  {% if m.get("llm_calls") is not none %}
+  <p class="muted">
+    LLM: {{ m.get("provider", "?") }} · {{ m.get("llm_calls", 0) }} calls ·
+    {{ m.get("cache_hits", 0) }} cache hits · {{ m.get("failed_batches", 0) }} failed batches
+    {% if m.get("billing_type") == "subscription_cli" %}· subscription (no API charge){% endif %}
+    {% if m.get("degraded") %}· <span class="warn">degraded mode</span>{% endif %}
+    {% if m.get("resumed") %}· resumed{% endif %}
+  </p>
+  {% endif %}
+  {% if run.error_summary %}<p class="muted">{{ run.error_summary }}</p>{% endif %}
+  {% if events_by_run.get(run.id) %}
+  <details><summary class="muted">Events ({{ events_by_run[run.id] | length }})</summary>
+    <table>
+      {% for e in events_by_run[run.id] %}
+      <tr><td class="muted">{{ e.timestamp.strftime("%H:%M:%S") }}</td>
+          <td>{{ e.severity }}</td><td>{{ e.component }}</td><td>{{ e.safe_message }}</td></tr>
+      {% endfor %}
+    </table>
+  </details>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p class="muted">No runs yet.</p></div>
+{% endfor %}
+{% endblock %}
